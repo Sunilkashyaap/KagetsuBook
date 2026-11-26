@@ -75,13 +75,25 @@ export function createSampleBook() {
 
 export async function ensureInitialLibrary() {
   const books = await listBooks();
-  if (books.length === 0 && !localStorage.getItem(SEEDED_KEY)) {
+  // Clean up any legacy sample-specimen entries pointing to removed /assets/ files
+  const migrated = [];
+  for (const b of books) {
+    if (b.pages?.some(p => typeof p === 'string' && p.startsWith('/assets/'))) {
+      b.pages = b.pages.map(p => (typeof p === 'string' && p.startsWith('/assets/') ? 'blank' : p));
+      if (b.id === 'sample-specimen' && b.title === 'Sample Type Specimen') {
+        b.title = 'My First Book';
+      }
+      await saveBook(b);
+    }
+    migrated.push(b);
+  }
+  if (migrated.length === 0 && !localStorage.getItem(SEEDED_KEY)) {
     const sample = createSampleBook();
     await saveBook(sample);
     localStorage.setItem(SEEDED_KEY, '1');
     return [sample];
   }
   localStorage.setItem(SEEDED_KEY, '1');
-  return books;
+  return migrated;
 }
 

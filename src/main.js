@@ -171,11 +171,15 @@ async function urlToTexture(url) {
   if (!url || url === 'blank') {
     return createBlankTexture();
   }
-  const texture = await loader.loadAsync(url);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  ownedTextures.add(texture);
-  return texture;
+  try {
+    const texture = await loader.loadAsync(url);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    ownedTextures.add(texture);
+    return texture;
+  } catch {
+    return createBlankTexture();
+  }
 }
 
 function updateGridHighlight() {
@@ -259,10 +263,17 @@ async function renderLibrary() {
     cover.addEventListener('click', () => openBookReader(item));
 
     const firstPage = item.pages?.[0];
-    if (firstPage && firstPage !== 'blank') {
+    if (firstPage && firstPage !== 'blank' && !firstPage.startsWith('/assets/')) {
       const img = document.createElement('img');
       img.src = firstPage;
       img.alt = `${item.title} cover`;
+      img.onerror = () => {
+        img.remove();
+        const fallback = document.createElement('div');
+        fallback.className = 'book-cover-blank';
+        fallback.textContent = item.title;
+        cover.prepend(fallback);
+      };
       cover.append(img);
     } else {
       const blankCover = document.createElement('div');
@@ -385,7 +396,7 @@ async function openBookReader(bookRecord) {
     console.error(error);
     $('loading').hidden = true;
     $('error').hidden = false;
-    $('error').textContent = `Unable to open "${currentBook.title}": ${error.message}. Please use a browser with WebGL 2 support.`;
+    $('error').textContent = `Unable to open "${currentBook.title}": ${error?.message || 'Failed to initialize 3D view'}.`;
     $('stage').dataset.state = 'error';
   }
 }

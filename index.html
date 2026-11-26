@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5ee" />
+    <meta name="description" content="Kagetsu Book — Create, customize, and read interactive 3D books with realistic page curls." />
+    <title>Kagetsu Book — Interactive 3D Books</title>
+  </head>
+  <body>
+    <header>
+      <button id="home-link" class="wordmark" type="button" aria-label="Kagetsu Book home"><span class="mark" aria-hidden="true"></span>Kagetsu Book</button>
+      <div class="header-actions">
+        <button id="header-new-book" class="btn-primary" type="button">+ New Book</button>
+        <button id="back-to-library" class="btn-secondary" type="button" hidden>← All Books</button>
+      </div>
+    </header>
+
+    <main id="home-view">
+      <div class="intro">
+        <div>
+          <span class="eyebrow">PERSONAL 3D LIBRARY</span>
+          <h1>Your Books.</h1>
+        </div>
+        <p>Create interactive 3D books<br />for any purpose.</p>
+      </div>
+      <section id="library-section" aria-label="Book library">
+        <div id="books-grid"></div>
+        <div id="empty-library" hidden>
+          <p>Your library is empty. Create a new 3D book to get started.</p>
+          <div class="empty-actions">
+            <button id="empty-new-book" class="btn-primary" type="button">+ Create Book</button>
+            <button id="restore-sample" class="btn-secondary" type="button">Create Starter Book</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="reader-view" hidden>
+      <div class="intro">
+        <div>
+          <span id="book-purpose-label" class="eyebrow">ARTBOOK</span>
+          <h1 id="book-title-heading">Untitled Book</h1>
+        </div>
+        <p>Grab a corner.<br />Drag or click to turn.</p>
+      </div>
+      <section id="stage" aria-label="Interactive 3D book">
+        <div class="axis axis-top" aria-hidden="true">KAGETSU BOOK / 3D EDITION</div>
+        <div id="loading" role="status">Preparing the pages <span id="loaded">0 / 0</span></div>
+        <div class="axis axis-bottom" aria-hidden="true">FOR THE LOVE OF DESIGN.</div>
+      </section>
+      <footer>
+        <div class="pagination"><button id="prev" aria-label="Previous page">←</button><output id="pages" aria-live="polite">01 — 02</output><button id="next" aria-label="Next page">→</button></div>
+        <p class="hint">Drag a corner · Hold to flip · ← → Arrow keys</p>
+        <div class="actions"><button id="pages-btn" aria-expanded="false" aria-controls="pages-panel">Pages ⊞</button><button id="auto" aria-pressed="false">Autoplay <span>▷</span></button></div>
+      </footer>
+      <div id="pages-panel" hidden>
+        <div class="panel-head"><span>PAGES &amp; SETTINGS</span><button id="close-pages-panel" type="button" aria-label="Close panel">✕</button></div>
+        <div class="panel-count">
+          <label for="page-count-input">Total Pages</label>
+          <div class="count-controls">
+            <input id="page-count-input" type="number" min="2" max="100" step="2" value="12" />
+            <button id="apply-page-count" type="button">Apply</button>
+          </div>
+        </div>
+        <div class="panel-row">
+          <button id="replace-left" type="button">Replace Left</button>
+          <button id="replace-right" type="button">Replace Right</button>
+        </div>
+        <div class="panel-row">
+          <button id="spread-current" type="button">Spread Here (2P)</button>
+          <button id="add-spread" type="button">+ Add Spread (2P)</button>
+        </div>
+        <div class="panel-row">
+          <button id="add-pages" type="button">+ Add Pages</button>
+          <button id="replace-all" type="button">Replace All</button>
+        </div>
+        <p class="panel-note">Click any page thumbnail below to change its image.</p>
+        <div id="page-grid" role="list"></div>
+        <div class="panel-settings">
+          <div class="panel-subhead">BOOK SETTINGS</div>
+          <label>Page curl <input id="curl" type="range" min="0.15" max="1.15" value="0.83" step="0.01" /></label>
+          <label>Turn speed <input id="speed" type="range" min="0.5" max="2" value="1" step="0.05" /></label>
+          <label class="wire"><input id="wireframe" type="checkbox" /> Show wireframe</label>
+          <div class="panel-reset-row">
+            <button id="reset" type="button" aria-label="Return to the opening spread">Reset Book ↺</button>
+          </div>
+        </div>
+        <input id="img-single" type="file" accept="image/*" hidden />
+        <input id="img-multi" type="file" accept="image/*" multiple hidden />
+        <input id="img-spread" type="file" accept="image/*" hidden />
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </main>
+
+    <div id="create-modal" class="modal-backdrop" hidden>
+      <form id="create-book-form" class="modal-card">
+        <div class="panel-head"><span>CREATE NEW BOOK</span><button id="cancel-create" type="button" aria-label="Close">✕</button></div>
+        <label class="field">
+          <span>Book Title</span>
+          <input id="new-book-title" type="text" placeholder="e.g. Autumn Portfolio 2026" required maxlength="60" />
+        </label>
+        <label class="field">
+          <span>Purpose / Category</span>
+          <select id="new-book-purpose">
+            <option value="Artbook">Artbook</option>
+            <option value="Portfolio">Portfolio</option>
+            <option value="Photo Album">Photo Album</option>
+            <option value="Zine">Zine</option>
+            <option value="Lookbook">Lookbook</option>
+            <option value="Sketchbook">Sketchbook</option>
+            <option value="Catalog">Catalog</option>
+            <option value="Storybook">Storybook</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Number of Pages (even)</span>
+          <input id="new-book-pages" type="number" min="2" max="100" step="2" value="12" required />
+        </label>
+        <label class="field">
+          <span>Initial Images (optional)</span>
+          <input id="new-book-images" type="file" accept="image/*" multiple />
+        </label>
+        <div class="modal-actions">
+          <button id="modal-cancel-btn" class="btn-secondary" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Create &amp; Open →</button>
+        </div>
+      </form>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

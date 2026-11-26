@@ -1,0 +1,28 @@
+{
+  "name": "kagetsu-book",
+  "version": "1.0.0",
+  "description": "Kagetsu Book — Interactive Three.js 3D book library and reader with realistic page curls, double-sided printing, and dynamic shadows.",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sunilkashyaap/KagetsuBook.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "wrangler": "^4.148.0"
+  },
+  "overrides": {
+    "sharp": "0.35.5"
+  }
+}

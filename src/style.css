@@ -36,21 +36,87 @@ main{padding:0 36px}
 h1{font:400 38px/1.15 Georgia,serif;letter-spacing:-1.5px;margin:10px 0 0;color:var(--ink)}
 .intro p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 4px 4px 0}
 
-/* Homepage Library */
-#library-section{padding:8px 0 48px}
-#books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
-.book-card{background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s,transform .2s;box-shadow:4px 4px 0 #00bcc81a}
-.book-card:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:6px 6px 0 #00bcc833}
+/* Homepage Library — Curved 3D Horizontal Carousel */
+#library-section{padding:4px 0 32px;display:flex;flex-direction:column;gap:18px}
+#carousel-wrap{position:relative;display:flex;align-items:center}
+#books-grid{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  width:100%;
+  overflow-x:auto;
+  overflow-y:visible;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  padding:34px calc(50% - 115px) 42px;
+  perspective:1200px;
+  scrollbar-width:none;
+  cursor:grab;
+}
+#books-grid::-webkit-scrollbar{display:none}
+#books-grid.dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}
+
+.carousel-nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:10;
+  width:38px;
+  height:38px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:3px 3px 0 #00bcc826;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.carousel-nav:hover{background:var(--lime);border-color:var(--ink)}
+#carousel-prev{left:6px}
+#carousel-next{right:6px}
+
+.book-card{
+  flex:0 0 230px;
+  scroll-snap-align:center;
+  background:transparent;
+  border:0;
+  display:flex;
+  flex-direction:column;
+  transform-style:preserve-3d;
+  will-change:transform;
+  transition:opacity .2s ease;
+  cursor:pointer;
+}
+.book-card.is-center .book-3d-front{
+  box-shadow:inset 5px 0 10px rgba(16,26,28,.14),0 0 0 2px var(--cyan);
+}
+
+#carousel-focus-bar{
+  margin:0 auto;
+  width:100%;
+  max-width:620px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  box-shadow:4px 4px 0 #d0ff0088;
+}
+.focus-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.focus-meta h2{font:400 20px/1.2 Georgia,serif;margin:0;color:var(--ink)}
+.focus-actions{display:flex;align-items:center;gap:12px}
 
 /* Realistic 3D Book Preview on Homepage */
 .book-cover{
   position:relative;
-  aspect-ratio:1/1.22;
-  background-color:var(--surface);
-  background-image:linear-gradient(#00bcc818 1px,transparent 1px),linear-gradient(90deg,#00bcc818 1px,transparent 1px);
-  background-size:16px 16px;
-  border-bottom:1px solid var(--border);
-  overflow:hidden;
+  aspect-ratio:1/1.28;
+  background:transparent;
+  border:0;
+  overflow:visible;
   cursor:pointer;
   display:flex;
   align-items:center;
@@ -74,10 +140,10 @@ h1{font:400 38px/1.15 Georgia,serif;letter-spacing:-1.5px;margin:10px 0 0;color:
 }
 .book-3d{
   position:relative;
-  width:52%;
+  width:78%;
   aspect-ratio:1/1.377;
   transform-style:preserve-3d;
-  transform:rotateY(-20deg) rotateX(6deg);
+  transform:rotateY(-16deg) rotateX(4deg);
   transition:transform .38s cubic-bezier(.22,.61,.36,1);
 }
 .book-card:hover .book-3d{

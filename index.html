@@ -25,7 +25,22 @@
         <p>Create interactive 3D books<br />for any purpose.</p>
       </div>
       <section id="library-section" aria-label="Book library">
-        <div id="books-grid"></div>
+        <div id="carousel-wrap">
+          <button id="carousel-prev" class="carousel-nav" type="button" aria-label="Scroll books left">←</button>
+          <div id="books-grid" tabindex="0" aria-label="Scrollable 3D book carousel"></div>
+          <button id="carousel-next" class="carousel-nav" type="button" aria-label="Scroll books right">→</button>
+        </div>
+        <div id="carousel-focus-bar" hidden>
+          <div class="focus-meta">
+            <span id="focus-purpose" class="eyebrow">ARTBOOK</span>
+            <h2 id="focus-title">My First Book</h2>
+            <span id="focus-pages" class="book-info">12 pages</span>
+          </div>
+          <div class="focus-actions">
+            <button id="focus-open" class="btn-primary" type="button">Open Book →</button>
+            <button id="focus-delete" class="book-delete-btn" type="button">Delete</button>
+          </div>
+        </div>
         <div id="empty-library" hidden>
           <p>Your library is empty. Create a new 3D book to get started.</p>
           <div class="empty-actions">

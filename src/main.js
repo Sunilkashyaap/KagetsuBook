@@ -248,11 +248,63 @@ function togglePagesPanel() {
   $('pages-btn').setAttribute('aria-expanded', String(willOpen));
 }
 
+let libraryBooks = [];
+let focusedBook = null;
+let carouselDragged = false;
+
+function updateCarouselCurve() {
+  const grid = $('books-grid');
+  const cards = Array.from(grid.querySelectorAll('.book-card'));
+  if (cards.length === 0) {
+    focusedBook = null;
+    $('carousel-focus-bar').hidden = true;
+    return;
+  }
+
+  const gridRect = grid.getBoundingClientRect();
+  const centerX = gridRect.left + gridRect.width / 2;
+  let closestIdx = 0;
+  let closestDist = Infinity;
+
+  cards.forEach((card, idx) => {
+    const rect = card.getBoundingClientRect();
+    const cardCenter = rect.left + rect.width / 2;
+    const rawOffset = (cardCenter - centerX) / 252;
+    const d = Math.max(-2.6, Math.min(2.6, rawOffset));
+    const absD = Math.abs(d);
+
+    if (absD < closestDist) {
+      closestDist = absD;
+      closestIdx = idx;
+    }
+
+    const angleY = -d * 18;
+    const scale = 0.9 + Math.min(2.0, absD) * 0.14;
+    const shiftZ = Math.min(2.2, absD) * 36;
+    card.style.transform = `translateZ(${shiftZ.toFixed(1)}px) rotateY(${angleY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+    card.style.zIndex = String(Math.round(10 + absD * 10));
+  });
+
+  cards.forEach((card, idx) => card.classList.toggle('is-center', idx === closestIdx));
+  focusedBook = libraryBooks[closestIdx] || null;
+
+  if (focusedBook) {
+    $('carousel-focus-bar').hidden = false;
+    $('focus-purpose').textContent = focusedBook.purpose || 'Artbook';
+    $('focus-title').textContent = focusedBook.title;
+    $('focus-pages').textContent = `${focusedBook.pages.length} pages`;
+  }
+}
+
 async function renderLibrary() {
   const books = await listBooks();
+  libraryBooks = books;
   const grid = $('books-grid');
   grid.innerHTML = '';
-  $('empty-library').hidden = books.length > 0;
+  const hasBooks = books.length > 0;
+  $('empty-library').hidden = hasBooks;
+  $('carousel-wrap').hidden = !hasBooks;
+  $('carousel-focus-bar').hidden = !hasBooks;
 
   books.forEach(item => {
     const card = document.createElement('article');
@@ -260,7 +312,14 @@ async function renderLibrary() {
 
     const cover = document.createElement('div');
     cover.className = 'book-cover';
-    cover.addEventListener('click', () => openBookReader(item));
+    cover.addEventListener('click', () => {
+      if (carouselDragged) return;
+      if (card.classList.contains('is-center')) {
+        openBookReader(item);
+      } else {
+        card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    });
 
     const shadow = document.createElement('div');
     shadow.className = 'book-3d-shadow';
@@ -311,41 +370,11 @@ async function renderLibrary() {
     badge.textContent = item.purpose || 'Artbook';
     cover.append(shadow, book3d, badge);
 
-    const meta = document.createElement('div');
-    meta.className = 'book-meta';
-
-    const title = document.createElement('h2');
-    title.className = 'book-title';
-    title.textContent = item.title;
-
-    const info = document.createElement('div');
-    info.className = 'book-info';
-    info.textContent = `${item.pages.length} pages`;
-
-    const actions = document.createElement('div');
-    actions.className = 'book-actions';
-
-    const openBtn = document.createElement('button');
-    openBtn.type = 'button';
-    openBtn.className = 'book-open-btn';
-    openBtn.textContent = 'Open →';
-    openBtn.addEventListener('click', () => openBookReader(item));
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'book-delete-btn';
-    delBtn.textContent = 'Delete';
-    delBtn.addEventListener('click', async e => {
-      e.stopPropagation();
-      await deleteBook(item.id);
-      await renderLibrary();
-    });
-
-    actions.append(openBtn, delBtn);
-    meta.append(title, info, actions);
-    card.append(cover, meta);
+    card.append(cover);
     grid.append(card);
   });
+
+  requestAnimationFrame(() => updateCarouselCurve());
 }
 
 async function showHome() {
@@ -472,6 +501,65 @@ async function init() {
   $('empty-new-book').addEventListener('click', openCreateModal);
   $('cancel-create').addEventListener('click', closeCreateModal);
   $('modal-cancel-btn').addEventListener('click', closeCreateModal);
+
+  // Curved 3D carousel scrolling, wheel, drag, and arrow controls
+  const booksGrid = $('books-grid');
+  let curveRaf = 0;
+  booksGrid.addEventListener('scroll', () => {
+    if (curveRaf) return;
+    curveRaf = requestAnimationFrame(() => {
+      curveRaf = 0;
+      updateCarouselCurve();
+    });
+  });
+  window.addEventListener('resize', () => {
+    if (!$('home-view').hidden) updateCarouselCurve();
+  });
+  booksGrid.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      booksGrid.scrollLeft += e.deltaY * 1.1;
+    }
+  }, { passive: false });
+
+  let dragStartX = 0;
+  let dragStartScroll = 0;
+  let pointerDown = false;
+  booksGrid.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    pointerDown = true;
+    carouselDragged = false;
+    dragStartX = e.clientX;
+    dragStartScroll = booksGrid.scrollLeft;
+    booksGrid.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if (!pointerDown) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 5) carouselDragged = true;
+    booksGrid.scrollLeft = dragStartScroll - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!pointerDown) return;
+    pointerDown = false;
+    booksGrid.classList.remove('dragging');
+    setTimeout(() => { carouselDragged = false; }, 50);
+  });
+
+  $('carousel-prev').addEventListener('click', () => {
+    booksGrid.scrollBy({ left: -252, behavior: 'smooth' });
+  });
+  $('carousel-next').addEventListener('click', () => {
+    booksGrid.scrollBy({ left: 252, behavior: 'smooth' });
+  });
+  $('focus-open').addEventListener('click', () => {
+    if (focusedBook) openBookReader(focusedBook);
+  });
+  $('focus-delete').addEventListener('click', async () => {
+    if (!focusedBook) return;
+    await deleteBook(focusedBook.id);
+    await renderLibrary();
+  });
 
   $('restore-sample').addEventListener('click', async () => {
     const sample = createSampleBook();

@@ -262,6 +262,34 @@ async function renderLibrary() {
     cover.className = 'book-cover';
     cover.addEventListener('click', () => openBookReader(item));
 
+    const shadow = document.createElement('div');
+    shadow.className = 'book-3d-shadow';
+
+    const book3d = document.createElement('div');
+    book3d.className = 'book-3d';
+    const stackPx = Math.max(8, Math.min(22, Math.round(item.pages.length * 0.65)));
+    book3d.style.setProperty('--stack', `${stackPx}px`);
+
+    const back = document.createElement('div');
+    back.className = 'book-3d-back';
+    const pagesRight = document.createElement('div');
+    pagesRight.className = 'book-3d-pages-right';
+    const pagesBottom = document.createElement('div');
+    pagesBottom.className = 'book-3d-pages-bottom';
+    const peek = document.createElement('div');
+    peek.className = 'book-3d-peek';
+    const spine = document.createElement('div');
+    spine.className = 'book-3d-spine';
+    const front = document.createElement('div');
+    front.className = 'book-3d-front';
+
+    const makeBlankCoverEl = () => {
+      const blankCover = document.createElement('div');
+      blankCover.className = 'book-3d-blank';
+      blankCover.textContent = item.title;
+      return blankCover;
+    };
+
     const firstPage = item.pages?.[0];
     if (firstPage && firstPage !== 'blank' && !firstPage.startsWith('/assets/')) {
       const img = document.createElement('img');
@@ -269,23 +297,19 @@ async function renderLibrary() {
       img.alt = `${item.title} cover`;
       img.onerror = () => {
         img.remove();
-        const fallback = document.createElement('div');
-        fallback.className = 'book-cover-blank';
-        fallback.textContent = item.title;
-        cover.prepend(fallback);
+        front.append(makeBlankCoverEl());
       };
-      cover.append(img);
+      front.append(img);
     } else {
-      const blankCover = document.createElement('div');
-      blankCover.className = 'book-cover-blank';
-      blankCover.textContent = item.title;
-      cover.append(blankCover);
+      front.append(makeBlankCoverEl());
     }
+
+    book3d.append(back, pagesRight, pagesBottom, peek, spine, front);
 
     const badge = document.createElement('span');
     badge.className = 'book-badge';
     badge.textContent = item.purpose || 'Artbook';
-    cover.append(badge);
+    cover.append(shadow, book3d, badge);
 
     const meta = document.createElement('div');
     meta.className = 'book-meta';

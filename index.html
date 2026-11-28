@@ -4,11 +4,105 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#FFFFFF" />
-    <meta name="description" content="Kagetsu Book — Create, customize, and read interactive 3D books with realistic page curls." />
-    <title>Kagetsu Book — Interactive 3D Books</title>
+    <meta name="description" content="Kagetsu Book — Showcase The Moment in interactive 3D books with realistic page curls." />
+    <title>Kagetsu Book — Showcase The Moment</title>
   </head>
   <body>
-    <header>
+    <!-- VIEW 1: LANDING PAGE -->
+    <div id="landing-view">
+      <div class="landing-top-strip">
+        <nav class="landing-nav" aria-label="Primary">
+          <div class="landing-nav-left">
+            <button id="nav-my-books" type="button">My Books</button>
+            <button id="nav-create" type="button">Create +</button>
+          </div>
+          <div class="landing-brand-tab">
+            <span>KAGETSU BOOK</span>
+          </div>
+          <div class="landing-nav-right">
+            <span class="landing-stat" id="landing-book-count">0 Books</span>
+          </div>
+        </nav>
+      </div>
+
+      <section class="landing-hero" aria-label="Welcome to Kagetsu Book">
+        <!-- Original Left Character Illustration (Playful Cat-Ear Artist) -->
+        <svg class="hero-art hero-art-left" viewBox="0 0 360 480" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Back Hood / Hair -->
+          <path d="M52 130C22 180 18 265 48 330L178 300C196 220 182 140 130 98Z" fill="#008993" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Left & Right Pointed Ears -->
+          <path d="M58 118L36 22L108 82Z" fill="#FF8FB1" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M64 102L52 46L96 84Z" fill="#FFD1E0" stroke="#101A1C" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M122 86L154 8L178 96Z" fill="#FF8FB1" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M134 82L152 32L166 88Z" fill="#FFD1E0" stroke="#101A1C" stroke-width="3.5" stroke-linejoin="round"/>
+          <!-- Jacket Body -->
+          <path d="M-10 475L32 288L174 268L276 475Z" fill="#D0FF00" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M98 280L136 475" stroke="#101A1C" stroke-width="4.5"/>
+          <circle cx="116" cy="340" r="6" fill="#101A1C"/>
+          <circle cx="124" cy="382" r="6" fill="#101A1C"/>
+          <!-- Collar -->
+          <path d="M76 280L116 322L158 270Z" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Head -->
+          <ellipse cx="116" cy="184" rx="74" ry="86" transform="rotate(-10 116 184)" fill="#FFFFFF" stroke="#101A1C" stroke-width="5"/>
+          <!-- Cheek Blush -->
+          <ellipse cx="64" cy="206" rx="14" ry="8" fill="#FF8FB1" opacity="0.7"/>
+          <ellipse cx="164" cy="196" rx="14" ry="8" fill="#FF8FB1" opacity="0.7"/>
+          <!-- Eyes -->
+          <ellipse cx="94" cy="166" rx="18" ry="22" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5"/>
+          <ellipse cx="144" cy="160" rx="18" ry="22" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5"/>
+          <circle cx="99" cy="168" r="7.5" fill="#101A1C"/>
+          <circle cx="149" cy="162" r="7.5" fill="#101A1C"/>
+          <circle cx="102" cy="164" r="2.5" fill="#FFFFFF"/>
+          <circle cx="152" cy="158" r="2.5" fill="#FFFFFF"/>
+          <!-- Nose & Grin -->
+          <path d="M114 192L126 190L121 200Z" fill="#101A1C"/>
+          <path d="M92 214C104 234 142 230 152 208" stroke="#101A1C" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Waving / Sketchbook Hand -->
+          <path d="M188 370L248 332L272 384L204 422Z" fill="#00BCC8" stroke="#101A1C" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M242 326L252 332L276 382L264 388Z" fill="#FFFFFF" stroke="#101A1C" stroke-width="4"/>
+          <circle cx="212" cy="392" r="20" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5"/>
+        </svg>
+
+        <!-- Center Headline & Black Button -->
+        <div class="hero-center">
+          <h1 class="hero-title">
+            <span>SHOWCASE</span>
+            <span>THE</span>
+            <span>MOMENT</span>
+          </h1>
+          <p class="hero-sub">Turn your pages into interactive 3D books.</p>
+          <button id="landing-cta" class="hero-black-btn" type="button">Explore My Books</button>
+        </div>
+
+        <!-- Original Right Character Illustration (Upside-Down Studio Acrobat) -->
+        <svg class="hero-art hero-art-right" viewBox="0 0 360 480" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Striped Pant Leg Dropping from Top -->
+          <path d="M170 -10C152 75 162 155 198 205L310 155C276 92 272 32 284 -10Z" fill="#FFFFFF" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M162 42L278 24L282 54L164 74Z" fill="#101A1C"/>
+          <path d="M168 104L290 80L298 112L178 136Z" fill="#101A1C"/>
+          <!-- Jacket / Torso -->
+          <path d="M165 186L345 142L368 295L205 338Z" fill="#D0FF00" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Inverted Head -->
+          <path d="M150 250C140 315 182 372 246 376C305 380 342 332 336 272L176 232Z" fill="#008993" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <!-- Sunglasses / Eyes -->
+          <rect x="182" y="290" width="52" height="32" rx="14" transform="rotate(8 182 290)" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5"/>
+          <rect x="242" y="298" width="52" height="32" rx="14" transform="rotate(8 242 298)" fill="#FFFFFF" stroke="#101A1C" stroke-width="4.5"/>
+          <circle cx="206" cy="306" r="7" fill="#101A1C"/>
+          <circle cx="266" cy="314" r="7" fill="#101A1C"/>
+          <!-- Upside-Down Smile -->
+          <path d="M210 264C224 248 258 252 268 270" stroke="#101A1C" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Sneakers / Floating Accent -->
+          <path d="M148 418C148 394 176 382 208 392L242 446L142 446Z" fill="#FFFFFF" stroke="#101A1C" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M142 436H244V452H142Z" fill="#D0FF00" stroke="#101A1C" stroke-width="4.5"/>
+          <path d="M174 404L184 416M188 399L198 411M202 395L212 407" stroke="#101A1C" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Floating Sparkles -->
+          <path d="M96 320L104 342L126 350L104 358L96 380L88 358L66 350L88 342Z" fill="#D0FF00" stroke="#101A1C" stroke-width="3.5"/>
+        </svg>
+      </section>
+    </div>
+
+    <!-- SHARED HEADER FOR MY BOOKS & EDITOR -->
+    <header id="app-header" hidden>
       <button id="home-link" class="wordmark" type="button" aria-label="Kagetsu Book home"><span class="mark" aria-hidden="true"></span>Kagetsu Book</button>
       <div class="header-actions">
         <button id="header-new-book" class="btn-primary" type="button">+ New Book</button>
@@ -16,13 +110,14 @@
       </div>
     </header>
 
-    <main id="home-view">
+    <!-- VIEW 2: MY BOOKS PAGE -->
+    <main id="home-view" hidden>
       <div class="intro">
         <div>
           <span class="eyebrow">PERSONAL 3D LIBRARY</span>
           <h1>Your Books.</h1>
         </div>
-        <p>Create interactive 3D books<br />for any purpose.</p>
+        <p>Scroll to pick a book<br />or create a new one.</p>
       </div>
       <section id="library-section" aria-label="Book library">
         <div id="carousel-wrap">
@@ -51,6 +146,7 @@
       </section>
     </main>
 
+    <!-- VIEW 3: 3D BOOK EDITOR -->
     <main id="reader-view" hidden>
       <div class="intro">
         <div>

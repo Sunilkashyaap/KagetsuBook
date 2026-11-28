@@ -306,6 +306,7 @@ async function renderLibrary() {
   $('carousel-wrap').hidden = !hasBooks;
   $('carousel-focus-bar').hidden = !hasBooks;
 
+  $('landing-book-count').textContent = `${books.length} ${books.length === 1 ? 'Book' : 'Books'}`;
   books.forEach(item => {
     const card = document.createElement('article');
     card.className = 'book-card';
@@ -377,7 +378,7 @@ async function renderLibrary() {
   requestAnimationFrame(() => updateCarouselCurve());
 }
 
-async function showHome() {
+async function showLanding() {
   stopAuto();
   closePagesPanel();
   if (book) {
@@ -387,6 +388,25 @@ async function showHome() {
   disposeAllActiveTextures();
   currentBook = null;
   $('reader-view').hidden = true;
+  $('home-view').hidden = true;
+  $('app-header').hidden = true;
+  $('landing-view').hidden = false;
+  $('error').hidden = true;
+  await renderLibrary();
+}
+
+async function showHome() {
+  stopAuto();
+  closePagesPanel();
+  if (book) {
+    book.dispose();
+    book = null;
+  }
+  disposeAllActiveTextures();
+  currentBook = null;
+  $('landing-view').hidden = true;
+  $('reader-view').hidden = true;
+  $('app-header').hidden = false;
   $('home-view').hidden = false;
   $('back-to-library').hidden = true;
   $('header-new-book').hidden = false;
@@ -404,7 +424,9 @@ async function openBookReader(bookRecord) {
   disposeAllActiveTextures();
 
   currentBook = { ...bookRecord, pages: [...bookRecord.pages] };
+  $('landing-view').hidden = true;
   $('home-view').hidden = true;
+  $('app-header').hidden = false;
   $('reader-view').hidden = false;
   $('header-new-book').hidden = true;
   $('back-to-library').hidden = false;
@@ -495,7 +517,13 @@ async function init() {
   await ensureInitialLibrary();
   await renderLibrary();
 
-  $('home-link').addEventListener('click', showHome);
+  $('landing-cta').addEventListener('click', showHome);
+  $('nav-my-books').addEventListener('click', showHome);
+  $('nav-create').addEventListener('click', async () => {
+    await showHome();
+    openCreateModal();
+  });
+  $('home-link').addEventListener('click', showLanding);
   $('back-to-library').addEventListener('click', showHome);
   $('header-new-book').addEventListener('click', openCreateModal);
   $('empty-new-book').addEventListener('click', openCreateModal);
